@@ -957,6 +957,9 @@
           <button class="btn gold" id="monthlyDownloadBtn">⬇ Юклаб олиш</button>
         </div>
         <div class="fld">
+          <button class="btn gold" id="umumiyExcelBtn">📑 Умумий Excel (барча кўрсаткичлар)</button>
+        </div>
+        <div class="fld">
           <button class="btn outline" id="monthlyTgBtn">📤 Telegram'га юбориш</button>
         </div>
         <div class="fld">
@@ -8125,6 +8128,175 @@ ${XL_PAGE}
     return out;
   }
 
+// 📑 Умумий Excel ҳисобот: 1-варақ — дашборд; қолганлари — номма-ном кўрсаткичлар
+function umEsc(s){ return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function umCell(v, s){
+  const st = s ? ` ss:StyleID="${s}"` : "";
+  if(typeof v === "number" && Number.isFinite(v)) return `<Cell${st}><Data ss:Type="Number">${Math.round(v)}</Data></Cell>`;
+  return `<Cell${st}><Data ss:Type="String">${umEsc(v == null ? "" : v)}</Data></Cell>`;
+}
+function umSheet(name, rows, widths){
+  const cols = widths.map(w => `<Column ss:AutoFitWidth="0" ss:Width="${w}"/>`).join("");
+  const body = rows.map(r => `<Row>${r.map(cl => (cl && typeof cl === "object" && !Array.isArray(cl)) ? umCell(cl.v, cl.s) : umCell(cl)).join("")}</Row>`).join("");
+  return `<Worksheet ss:Name="${umEsc(name).slice(0, 31)}"><Table>${cols}${body}</Table></Worksheet>`;
+}
+const UM_STYLES = `<Styles>
+<Style ss:ID="h"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0F2440" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>
+<Style ss:ID="n"><NumberFormat ss:Format="#,##0"/></Style>
+<Style ss:ID="bn"><Font ss:Bold="1"/><Interior ss:Color="#FFF3CC" ss:Pattern="Solid"/><NumberFormat ss:Format="#,##0"/></Style>
+<Style ss:ID="b"><Font ss:Bold="1"/><Interior ss:Color="#FFF3CC" ss:Pattern="Solid"/></Style>
+<Style ss:ID="t"><Font ss:Bold="1" ss:Size="14" ss:Color="#0F2440"/></Style>
+<Style ss:ID="i"><Font ss:Italic="1" ss:Color="#6B7280"/></Style>
+</Styles>`;
+
+function buildUmumiyWorkbook(){
+  const today0 = localDateStr();
+  const recs = records || [], cash = cashTaken || [], spend = cashSpend || [];
+  const dp = debtPayments || [], exps = expenses || [];
+  const carNamesIn = (cars || []).filter(x => x && x.name).map(x => x.name);
+  const H = arr => arr.map(v => ({ v, s: "h" }));
+  const sumBy = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+  const amt = x => Number(x.summa || 0);
+  const expOf = r => Number(r.yoqilgi || 0) + Number(r.yol || 0) + Number(r.boshqa || 0);
+  const tushum = sumBy(recs, r => Number(r.tushum || 0));
+  const xarajat = sumBy(recs, expOf);
+  const topRecs = recs.filter(r => r.topshirilgan !== null && r.topshirilgan !== undefined);
+  const topTotal = sumBy(topRecs, r => Number(r.topshirilgan || 0));
+  const cashTotal = sumBy(cash, amt);
+  const spentTotal = sumBy(spend, amt);
+  const kassa = cashTotal - spentTotal;
+  const qarz = Math.max(0, topTotal - cashTotal);
+  const bizExp = sumBy(exps, x => Number(x.summa || 0));
+  const bizPaid = sumBy(exps, x => Number(x.qoplangan || 0));
+  const months = [...new Set([...recs, ...cash, ...spend].map(x => String(x.sana || "").slice(0, 7)).filter(m => m.length === 7))].sort();
+
+  // 2. Ойлик
+  const monthRows = [H(["Ой","Тушум","Харажат","Соф тушум","Топширилган","Нақд олинган","Сарфланган","Касса қолдиғи (ой охири)","Олинмаган қолдиқ (ой охири)"])];
+  months.forEach(m => {
+    const inM = x => String(x.sana || "").slice(0, 7) === m;
+    const le = x => String(x.sana || "") <= m + "-31";
+    const mt = sumBy(recs.filter(inM), r => Number(r.tushum || 0));
+    const mx = sumBy(recs.filter(inM), expOf);
+    const mtop = sumBy(topRecs.filter(inM), r => Number(r.topshirilgan || 0));
+    const mcash = sumBy(cash.filter(inM), amt);
+    const msp = sumBy(spend.filter(inM), amt);
+    const cumTop = sumBy(topRecs.filter(le), r => Number(r.topshirilgan || 0));
+    const cumCash = sumBy(cash.filter(le), amt);
+    const cumSp = sumBy(spend.filter(le), amt);
+    monthRows.push([m, mt, mx, mt - mx, mtop, mcash, msp, cumCash - cumSp, Math.max(0, cumTop - cumCash)]
+      .map((v, i) => i === 0 ? v : { v, s: "n" }));
+  });
+  monthRows.push([{ v: "ЖАМИ", s: "b" }, ...[tushum, xarajat, tushum - xarajat, topTotal, cashTotal, spentTotal, kassa, qarz].map(v => ({ v, s: "bn" }))]);
+
+  // 3. Мошиналар
+  const carNames = [...new Set([...carNamesIn, ...recs.map(r => r.mashina || "").filter(Boolean)])].sort();
+  const carRows = [H(["Мошина","Сафарлар","Тушум","Харажат","Соф тушум","Топширилган","Нақд олинган","Қолдиқ (топш − олинган)"])];
+  const tot = { n: 0, t: 0, x: 0, tp: 0, cg: 0 };
+  carNames.forEach(car => {
+    const rr = recs.filter(r => (r.mashina || "") === car);
+    const t = sumBy(rr, r => Number(r.tushum || 0)), x = sumBy(rr, expOf);
+    const tp = sumBy(rr.filter(r => r.topshirilgan != null), r => Number(r.topshirilgan || 0));
+    const cg = sumBy(cash.filter(cc => (cc.mashina || "") === car), amt);
+    tot.n += rr.length; tot.t += t; tot.x += x; tot.tp += tp; tot.cg += cg;
+    carRows.push([car, rr.length, t, x, t - x, tp, cg, tp - cg].map((v, i) => i === 0 ? v : { v, s: "n" }));
+  });
+  const uCash = sumBy(cash.filter(cc => !cc.mashina), amt);
+  if(uCash) carRows.push(["Умумий (мошинага боғланмаган)", "", "", "", "", "", { v: uCash, s: "n" }, ""]);
+  carRows.push([{ v: "ЖАМИ", s: "b" }, { v: tot.n, s: "bn" }, { v: tot.t, s: "bn" }, { v: tot.x, s: "bn" }, { v: tot.t - tot.x, s: "bn" }, { v: tot.tp, s: "bn" }, { v: tot.cg + uCash, s: "bn" }, { v: tot.tp - tot.cg, s: "bn" }]);
+
+  // 4. Мошина-ой (тушум)
+  const cmRows = [H(["Ой", ...carNames, "Жами"])];
+  months.forEach(m => {
+    const vals = carNames.map(car => sumBy(recs.filter(r => (r.mashina || "") === car && String(r.sana || "").slice(0, 7) === m), r => Number(r.tushum || 0)));
+    cmRows.push([m, ...vals.map(v => ({ v, s: "n" })), { v: vals.reduce((a, b) => a + b, 0), s: "bn" }]);
+  });
+
+  // 5. Нақд олинган
+  const cashRows = [H(["Сана","Мошина","Сумма","Изоҳ"])];
+  cash.slice().sort((a, b) => String(a.sana).localeCompare(String(b.sana))).forEach(x => cashRows.push([x.sana || "", x.mashina || "Умумий", { v: amt(x), s: "n" }, x.izoh || ""]));
+  cashRows.push([{ v: "ЖАМИ", s: "b" }, "", { v: cashTotal, s: "bn" }, ""]);
+
+  // 6. Сарфланган
+  const spRows = [H(["Сана","Нимага","Сумма","Изоҳ"])];
+  spend.slice().sort((a, b) => String(a.sana).localeCompare(String(b.sana))).forEach(x => spRows.push([x.sana || "", x.turi || "", { v: amt(x), s: "n" }, x.izoh || ""]));
+  spRows.push([{ v: "ЖАМИ", s: "b" }, "", { v: spentTotal, s: "bn" }, ""]);
+  const byType = {};
+  spend.forEach(x => { const k = (x.turi || "Бошқа").trim(); byType[k] = (byType[k] || 0) + amt(x); });
+  spRows.push([{ v: "Турлари бўйича", s: "b" }]);
+  Object.keys(byType).sort().forEach(k => spRows.push([k, "", { v: byType[k], s: "n" }, ""]));
+
+  // 7. Шофёрлар
+  const drivers = [...new Set([...recs.map(r => (r.shofyor || "").trim()), ...dp.map(p => (p.shofyor || "").trim())].filter(Boolean))].sort();
+  const drRows = [H(["Шофёр","Сафарлар","Тушум","Харажат","Топширилган","Тўланган қарз","Қарз (қолдиқ)"])];
+  drivers.forEach(name => {
+    const rr = recs.filter(r => (r.shofyor || "").trim() === name);
+    const t = sumBy(rr, r => Number(r.tushum || 0)), x = sumBy(rr, expOf);
+    const tp = sumBy(rr.filter(r => r.topshirilgan != null), r => Number(r.topshirilgan || 0));
+    const sofTop = sumBy(rr.filter(r => r.topshirilgan != null), r => Number(r.tushum || 0) - expOf(r));
+    const paid = sumBy(dp.filter(p => (p.shofyor || "").trim() === name), amt);
+    drRows.push([name, rr.length, t, x, tp, paid, sofTop - tp - paid].map((v, i) => i === 0 ? v : { v, s: "n" }));
+  });
+
+  // 8. Харажатлар (бизнес)
+  const exRows = [H(["Сана","Тоифа","Мошина","Сумма","Қопланган","Қолдиқ","Кимга"])];
+  exps.slice().sort((a, b) => String(a.sana).localeCompare(String(b.sana))).forEach(x => {
+    const s = Number(x.summa || 0), q = Number(x.qoplangan || 0);
+    exRows.push([x.sana || "", x.turi || "", x.mashina || "Умумий", { v: s, s: "n" }, { v: q, s: "n" }, { v: s - q, s: "n" }, x.kimga || ""]);
+  });
+  exRows.push([{ v: "ЖАМИ", s: "b" }, "", "", { v: bizExp, s: "bn" }, { v: bizPaid, s: "bn" }, { v: bizExp - bizPaid, s: "bn" }, ""]);
+
+  // 1. Дашборд
+  const dash = [
+    [{ v: "Умумий ҳисобот — Кунлик Хисобот", s: "t" }],
+    [{ v: "Ҳисобот санаси: " + today0, s: "i" }],
+    [],
+    H(["Кўрсаткич","Қиймат (сўм)","Нималардан ташкил топган"]),
+    ["Жами тушум", { v: tushum, s: "bn" }, "Барча ёзувлардаги умумий тушум (ҳамма мошина, ҳамма ой)"],
+    ["Жами харажат (ёқилғи, йўл, бошқа)", { v: xarajat, s: "n" }, "Ёзувлардаги ёқилғи + йўл + бошқа харажатлар"],
+    ["Соф тушум", { v: tushum - xarajat, s: "n" }, "Тушум − харажат"],
+    ["Шофёрлар топширган жами", { v: topTotal, s: "n" }, "Шофёрлар сизга қўлга топширган пул"],
+    ["Сиз олган нақд жами", { v: cashTotal, s: "bn" }, "Нақд олиш ёзувлари йиғиндиси (барча мошина ва кунлар)"],
+    ["Нақд сарфланган", { v: spentTotal, s: "n" }, "Сарфланган ёзувлари йиғиндиси"],
+    ["Қўлдаги нақд (касса)", { v: kassa, s: "bn" }, "Олинган нақд − сарфланган нақд"],
+    ["Олинмаган қарз (жами қолдиқ)", { v: qarz, s: "bn" }, "Топширилган − олинган (ҳали ёпилмаган қарз)"],
+    [],
+    ["Бизнес харажатлар", { v: bizExp, s: "n" }, "Харажатлар бўлимидаги жами"],
+    ["Бизнес харажатлар қопланган", { v: bizPaid, s: "n" }, "Қопланган қисми"],
+    ["Бизнес харажатлар қолдиқ", { v: bizExp - bizPaid, s: "n" }, "Қопланмаган қисми"],
+    [],
+    ["Мошиналар сони", { v: carNames.length, s: "n" }, ""],
+    ["Ёзувлар сони", { v: recs.length, s: "n" }, ""],
+    ["Нақд олиш ёзувлари", { v: cash.length, s: "n" }, ""],
+    [],
+    ["Текширув: касса + сарфланган = олинган", { v: (kassa + spentTotal) === cashTotal ? "✓ мос" : "✗ фарқ", s: "b" }, ""],
+  ];
+
+  const sheets = [
+    umSheet("1. Дашборд", dash, [280, 170, 470]),
+    umSheet("2. Ойлик", monthRows, [110, 130, 120, 130, 130, 130, 130, 170, 180]),
+    umSheet("3. Мошиналар", carRows, [280, 90, 130, 130, 130, 130, 140, 170]),
+    umSheet("4. Мошина-ой", cmRows, [110, ...carNames.map(() => 140), 130]),
+    umSheet("5. Нақд олинган", cashRows, [110, 230, 130, 280]),
+    umSheet("6. Сарфланган", spRows, [120, 230, 130, 280]),
+    umSheet("7. Шофёрлар", drRows, [220, 100, 130, 130, 140, 140, 160]),
+    umSheet("8. Харажатлар", exRows, [110, 200, 200, 130, 130, 130, 200]),
+  ];
+  const xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${UM_STYLES}${sheets.join("")}</Workbook>`;
+  const caption = `📑 <b>Умумий ҳисобот</b> — ${today0}\n` +
+    `Тушум: ${fmt(tushum)} · Харажат: ${fmt(xarajat)}\n` +
+    `Нақд олинган: ${fmt(cashTotal)} · Сарфланган: ${fmt(spentTotal)}\n` +
+    `Касса: ${fmt(kassa)} · Олинмаган қарз: ${fmt(qarz)}`;
+  return xml;
+}
+
+
+function downloadUmumiyExcel(){
+  const xml = buildUmumiyWorkbook();
+  downloadFile(new Blob(["\uFEFF" + xml], { type: "application/vnd.ms-excel;charset=utf-8;" }), "umumiy_hisobot_" + localDateStr() + ".xls", "application/vnd.ms-excel;charset=utf-8;");
+  toast("Умумий Excel юкланди ✓");
+}
+
+  document.getElementById("umumiyExcelBtn")?.addEventListener("click", downloadUmumiyExcel);
   // Бот амалларини қўллаш (нақд олиш → касса ва ойлик ҳисоб; шофёр топшириши → қарз камаяди)
   function applyBotOps(incoming){
     const done = [];
