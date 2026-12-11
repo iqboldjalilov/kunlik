@@ -8129,7 +8129,7 @@ ${XL_PAGE}
   }
 
 // 📑 Умумий Excel ҳисобот: 1-варақ — дашборд; қолганлари — номма-ном кўрсаткичлар
-function umEsc(s){ return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function umEsc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function umCell(v, s){
   const st = s ? ` ss:StyleID="${s}"` : "";
   if(typeof v === "number" && Number.isFinite(v)) return `<Cell${st}><Data ss:Type="Number">${Math.round(v)}</Data></Cell>`;
@@ -8296,7 +8296,7 @@ function downloadUmumiyExcel(){
   toast("Умумий Excel юкланди ✓");
 }
 
-  document.getElementById("umumiyExcelBtn")?.addEventListener("click", downloadUmumiyExcel);
+  { const ub = document.getElementById("umumiyExcelBtn"); if(ub) ub.addEventListener("click", downloadUmumiyExcel); }
   // Бот амалларини қўллаш (нақд олиш → касса ва ойлик ҳисоб; шофёр топшириши → қарз камаяди)
   function applyBotOps(incoming){
     const done = [];
