@@ -532,6 +532,28 @@
     }
     @page{size:landscape;margin:8mm;}
   }
+
+  /* ===== Замонавий кўриниш ===== */
+  body{background:var(--paper);}
+  .card{border-radius:18px;border-color:transparent;box-shadow:0 1px 4px rgba(15,36,64,.07);}
+  .stat{border-radius:16px;border-color:transparent;} .stat::before{display:none;}
+  .btn{border-radius:12px;min-height:40px;} input,select,textarea{border-radius:12px;}
+  .home-hero{background:var(--navy);color:#fff;border-radius:20px;padding:20px;margin-bottom:12px;}
+  .home-hero b{display:block;font-size:34px;font-weight:800;} .home-hero small{color:#e8d488;}
+  .home-two,.home-cars{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}
+  @media(min-width:761px){.home-cars{grid-template-columns:repeat(4,1fr);}}
+  .home-box{background:var(--card);border-radius:16px;padding:14px;font-size:14px;}
+  .home-box b{display:block;font-size:20px;}
+  .car-card{min-height:104px;text-align:left;padding:14px;border-radius:16px;border:2px solid transparent;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;}
+  .car-card.none{border-color:var(--bad);} .car-card.low{border-color:var(--gold);}
+  .car-card .ok{color:var(--good);} .car-card .none{color:var(--bad);} .car-card .low{color:#a67c00;}
+  @media(max-width:760px){
+    #bottomTabBar{background:var(--card);border-top:1px solid var(--line);align-items:center;padding-bottom:env(safe-area-inset-bottom,0px);}
+    #bottomTabBar button{color:var(--muted);min-height:56px;font-size:11px;}
+    #bottomTabBar button.active{color:var(--ink);font-weight:700;}
+    #bottomTabBar button.fab{flex:0 0 60px;height:60px;border-radius:30px;background:var(--gold);color:#0f2440;justify-content:center;}
+    #bottomTabBar button.fab .ic{font-size:32px;line-height:1;}
+  }
 </style>
 </head>
 <body>
@@ -694,7 +716,7 @@
     <button id="exitBtn" style="background:transparent;border:1px solid rgba(255,120,100,.5);color:#ffb4a3;padding:8px 16px;border-radius:20px;font-size:13px;cursor:pointer;">Чиқиш</button>
   </div>
   <nav>
-    <button data-view="dashboard">Дашборд</button>
+    <button data-view="dashboard">Бош саҳифа</button>
     <button data-view="entry" class="active">Ёзув киритиш</button>
     <button data-view="records">Барча ёзувлар</button>
     <button data-view="summary">Ҳисоботлар</button>
@@ -708,17 +730,16 @@
 <div id="pullRefreshIndicator">🔄 Янгиланмоқда...</div>
 
 <div id="bottomTabBar">
-  <button data-view="entry" class="active"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>Ёзув</button>
-  <button data-view="records"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>Рўйхат</button>
+  <button data-view="dashboard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Бош</button>
   <button data-view="summary"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Ҳисобот</button>
-  <button data-view="expenses"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>Харажат</button>
-  <button data-view="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>Созлама</button>
+  <button data-view="entry" class="fab" aria-label="Янги ёзув"><span class="ic">+</span></button>
+  <button data-view="debts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5c0 3-6 2-6 5 0 1.5 1.5 2.5 3 2.5s3-1 3-2.5"/></svg></span>Касса</button>
   <button id="bottomMoreBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></span>Кўпроқ</button>
 </div>
 <div id="bottomMorePanel">
-  <button data-view="dashboard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Дашборд</button>
-  
-  <button data-view="debts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5c0 3-6 2-6 5 0 1.5 1.5 2.5 3 2.5s3-1 3-2.5"/></svg></span>Нақд пул (касса)</button>
+  <button data-view="records"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>Рўйхат</button>
+  <button data-view="expenses"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>Харажат</button>
+  <button data-view="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>Созлама</button>
 </div>
 <div id="bottomMoreOverlay"></div>
 
@@ -727,6 +748,7 @@
   <!-- ENTRY VIEW -->
   <!-- DASHBOARD VIEW -->
   <section class="view" id="view-dashboard">
+    <div id="homeTop"></div>
     <div class="card" style="border-left:4px solid var(--bad);">
       <h2>🔴 Эътибор талаб қилади</h2>
       <div id="dashAttentionList"></div>
@@ -4084,7 +4106,42 @@ ${XL_PAGE}
     return v === null ? 10 : (Number(v) || 0);          // сақланмаган бўлса — 10 кун
   }
 
+  function renderHomeTop(){
+    const el = document.getElementById("homeTop");
+    if(!el) return;
+    const date = localDateStr();
+    const todays = records.filter(r=> r.sana === date);
+    const add = (list, f) => list.reduce((s,x)=> s + Number(f(x)||0), 0);
+    const cash = add(cashTaken, x=>x.summa) - add(cashSpend, x=>x.summa);
+    const cards = cars.map(c=>{
+      const list = todays.filter(r=> r.mashina === c.name);
+      const t = add(list, r=>r.tushum);
+      const given = list.filter(r=> r.topshirilgan !== null && r.topshirilgan !== undefined);
+      const g = add(given, r=>r.topshirilgan);
+      const low = given.length && g < add(given, r=>r.tushum) * 0.3;
+      const [cls, status, sub] = !list.length ? ["none","Ёзув йўқ","Босиб киритинг ›"]
+        : low ? ["low","Кам топширилган", `${fmt(g)} / ${fmt(t)}`] : ["ok","Киритилган", fmt(t)];
+      return `<button type="button" class="car-card ${cls}" data-homecar="${esc(c.name)}"><strong>${esc(c.name)}</strong><strong class="${cls}">● ${status}</strong><span>${sub}</span></button>`;
+    }).join("");
+    el.innerHTML = `<div class="home-hero">Бугунги тушум<b>${fmt(add(todays, r=>r.tushum))}</b><small>сўм · ${todays.length} та ёзув</small></div>
+      <div class="home-two"><div class="home-box">Топширилган<b>${fmt(add(todays, r=>r.topshirilgan))}</b></div><div class="home-box">Қўлда нақд<b>${fmt(cash)}</b></div></div>
+      <h3>Мошиналар бугун</h3><div class="home-cars">${cards}</div>`;
+    el.querySelectorAll("[data-homecar]").forEach(b=> b.addEventListener("click", ()=>{
+      const name = b.dataset.homecar;
+      if(todays.some(r=> r.mashina === name)){
+        switchView("records");
+        const f = document.getElementById("filterCar");
+        f.value = name; setDateFilterRange(date, date);
+      } else {
+        switchView("entry");
+        const m = document.getElementById("f_mashina");
+        m.value = name; m.dispatchEvent(new Event("change"));
+      }
+    }));
+  }
+
   function renderDashboard(){
+    renderHomeTop();
     const today = localDateStr();
     const thisMonth = today.slice(0,7);
     const prevMonth = prevMonthOf(thisMonth);
@@ -10038,6 +10095,7 @@ ${XL_PAGE}
     document.getElementById("lockScreen").classList.add("hidden");
   }
   initApp();
+  if(!currentAgent) switchView("dashboard");   // Бош саҳифадан бошланади
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
