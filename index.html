@@ -697,9 +697,9 @@
     <button data-view="dashboard">Дашборд</button>
     <button data-view="entry" class="active">Ёзув киритиш</button>
     <button data-view="records">Барча ёзувлар</button>
-    <button data-view="summary">Ойлик хулоса</button>
-    <button data-view="yearly">Йиллик</button>
-    <button data-view="debts">Қарзлар</button>
+    <button data-view="summary">Ҳисоботлар</button>
+    
+    <button data-view="debts">Касса</button>
     <button data-view="expenses">Харажатлар</button>
     <button data-view="settings">Созламалар</button>
   </nav>
@@ -710,15 +710,15 @@
 <div id="bottomTabBar">
   <button data-view="entry" class="active"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>Ёзув</button>
   <button data-view="records"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg></span>Рўйхат</button>
-  <button data-view="summary"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Хулоса</button>
+  <button data-view="summary"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Ҳисобот</button>
   <button data-view="expenses"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></span>Харажат</button>
   <button data-view="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></span>Созлама</button>
   <button id="bottomMoreBtn" type="button"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg></span>Кўпроқ</button>
 </div>
 <div id="bottomMorePanel">
   <button data-view="dashboard"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span>Дашборд</button>
-  <button data-view="yearly"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>Йиллик ҳисобот</button>
-  <button data-view="debts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5c0 3-6 2-6 5 0 1.5 1.5 2.5 3 2.5s3-1 3-2.5"/></svg></span>Қарзлар ва нақд пул</button>
+  
+  <button data-view="debts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1.5 1.5-2.5 3-2.5s3 1 3 2.5c0 3-6 2-6 5 0 1.5 1.5 2.5 3 2.5s3-1 3-2.5"/></svg></span>Нақд пул (касса)</button>
 </div>
 <div id="bottomMoreOverlay"></div>
 
@@ -750,7 +750,7 @@
 
     <div class="card">
       <h2>⚙️ Дашборд созламаси</h2>
-      <div class="settings-row" style="align-items:center;gap:12px;">
+      <div class="settings-row" style="display:none;">
         <label style="margin:0;flex:1;min-width:220px;">Ҳайдовчи қарзи огоҳлантириш чегараси (сўм, 0 = ўчирилган):</label>
         <input type="number" id="dashDebtLimitInput" min="0" step="100000" style="max-width:180px;">
         <button class="btn outline small" id="dashDebtLimitSaveBtn">Сақлаш</button>
@@ -912,7 +912,7 @@
           <button class="btn outline" id="clearFilters">Филтрни тозалаш</button>
         </div>
         <div class="fld">
-          <button class="btn gold" id="exportCsv">Excel'га умумий экспорт (барча sheet)</button>
+          <button class="btn gold" id="exportCsv" style="display:none;">Excel'га умумий экспорт (барча sheet)</button>
         </div>
         <div class="fld">
           <button class="btn outline" id="printRecords">🖨 Чоп этиш / PDF</button>
@@ -982,7 +982,7 @@
       </p>
     </div>
 
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>🏆 Шофёрлар рейтинги (шу ой)</h2>
       <div class="table-wrap">
         <table>
@@ -999,19 +999,16 @@
       <div id="carCompareChart"></div>
     </div>
 
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>Кунлик соф тушум тенденцияси (шу ой)</h2>
       <div id="trendChart" style="overflow-x:auto;"></div>
     </div>
 
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>Тушум / харажат нисбати (шу ой)</h2>
       <div id="donutChart" style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;"></div>
     </div>
-  </section>
-
-  <!-- YEARLY VIEW -->
-  <section class="view" id="view-yearly">
+  
     <div class="card">
       <h2>Йиллик хулоса (ойма-ой)</h2>
       <div class="filters">
@@ -1046,14 +1043,17 @@
     </div>
   </section>
 
+  <!-- YEARLY VIEW -->
+  
+
   <!-- DEBTS VIEW -->
   <section class="view" id="view-debts">
-    <div class="card" style="border-left:4px solid var(--gold);">
+    <div class="card" style="display:none;border-left:4px solid var(--gold);">
       <p style="margin:0;font-size:13px;color:var(--muted);">
         Ҳар ёзувда "Топширилган сумма" соф тушумдан кам бўлса, фарқи шофёр қарзи сифатида ҳисобланади. Топширилган сумма киритилмаса, қарз ҳисобланмайди. Қуйида қайд этилган тўловлар қарздан автоматик айирилади.
       </p>
     </div>
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>Шофёрлар бўйича қарз ҳолати<span class="help-ic" data-tip="Қарз (қолдиқ) = Жами соф тушум − Жами топширилган − Қайд этилган тўлов. Мусбат сон — шофёр сизга қарздор эканини билдиради.">?</span></h2>
       <div class="table-wrap">
         <table>
@@ -1064,7 +1064,7 @@
         </table>
       </div>
     </div>
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>Қарз тўловини қайд этиш</h2>
       <form class="entry" id="debtPayForm">
         <div>
@@ -1088,7 +1088,7 @@
         </div>
       </form>
     </div>
-    <div class="card">
+    <div class="card" style="display:none;">
       <h2>Тўловлар тарихи</h2>
       <div class="table-wrap">
         <table>
@@ -1382,7 +1382,7 @@
           <select id="expenseFilterCar"><option value="">Барчаси</option></select>
         </div>
         <div class="fld">
-          <button class="btn gold" id="exportExpenses">Excel'га умумий экспорт (барча sheet)</button>
+          <button class="btn gold" id="exportExpenses" style="display:none;">Excel'га умумий экспорт (барча sheet)</button>
         </div>
         <div class="fld">
           <button class="btn outline" id="printExpenses">🖨 Чоп этиш / PDF</button>
@@ -1401,8 +1401,11 @@
     <div class="section-divider">🔧 Таҳлил ва хулосалар — номига босиб очинг</div>
 
     <div class="card collapsible">
-      <h2>🚗 Мошиналар бўйича харажат хулосаси <span id="expCarPeriod" style="font-size:12px;color:var(--muted);font-weight:400;">(танланган ойда)</span> <span class="chev2">▸</span></h2>
-      <div class="collapse-body">
+<h2>📊 Харажатлар таҳлили <span class="chev2">▸</span></h2>
+<div class="collapse-body">
+<div class="subblock" style="margin-bottom:20px;">
+      <h3>🚗 Мошиналар бўйича харажат хулосаси <span id="expCarPeriod" style="font-size:12px;color:var(--muted);font-weight:400;">(танланган ойда)</span></h3>
+      <div class="subblock-body">
       <div class="table-wrap">
         <table>
           <thead>
@@ -1414,16 +1417,16 @@
       </div>
     </div>
 
-    <div class="card collapsible">
-      <h2>Харажат туркумлари бўйича таҳлил <span id="expCatPeriod" style="font-size:12px;color:var(--muted);font-weight:400;">(танланган ой)</span> <span class="chev2">▸</span></h2>
-      <div class="collapse-body">
+    <div class="subblock" style="margin-bottom:20px;">
+      <h3>Харажат туркумлари бўйича таҳлил <span id="expCatPeriod" style="font-size:12px;color:var(--muted);font-weight:400;">(танланган ой)</span></h3>
+      <div class="subblock-body">
       <div id="expenseCategoryChart"></div>
       </div>
     </div>
 
-    <div class="card collapsible">
-      <h2>💰 Харажатларни қоплаш тарихи <span style="font-size:12px;color:var(--muted);font-weight:400;">(барча вақт)</span> <span class="chev2">▸</span></h2>
-      <div class="collapse-body">
+    <div class="subblock" style="margin-bottom:20px;">
+      <h3>💰 Харажатларни қоплаш тарихи <span style="font-size:12px;color:var(--muted);font-weight:400;">(барча вақт)</span></h3>
+      <div class="subblock-body">
       <div class="table-wrap">
         <table>
           <thead>
@@ -1435,9 +1438,9 @@
       </div>
     </div>
 
-    <div class="card collapsible">
-      <h2>🚗 Автомобиллар бўйича қопланган харажатлар <span style="font-size:12px;color:var(--muted);font-weight:400;">(барча вақт)</span> <span class="chev2">▸</span></h2>
-      <div class="collapse-body">
+    <div class="subblock" style="margin-bottom:20px;">
+      <h3>🚗 Автомобиллар бўйича қопланган харажатлар <span style="font-size:12px;color:var(--muted);font-weight:400;">(барча вақт)</span></h3>
+      <div class="subblock-body">
       <div class="table-wrap">
         <table>
           <thead><tr><th>Автомобиль</th><th>Қоплашлар сони</th><th>Қопланган сумма</th></tr></thead>
@@ -1446,6 +1449,8 @@
       </div>
       </div>
     </div>
+</div>
+</div>
   </section>
 
   <!-- SETTINGS VIEW -->
@@ -1464,14 +1469,8 @@
       </div>
       <div id="cloudConflictWarn" style="display:none;"></div>
       <div class="actions-row">
-        <button class="btn gold" id="cloudSyncNowBtn">Ҳозир булутга сақлаш</button>
-        <button class="btn outline" id="cloudRestoreBtn">Булутдан тиклаш</button>
-        <button class="btn outline" id="cloudAuthCheckBtn">🔍 Autentifikatsiya ҳолати</button>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:0;">
-        «Булутдан тиклаш» шу қурилмадаги жорий маълумотни булутдаги нусха билан алмаштиради. Одатда бунга ҳожат
-        йўқ — тизим буни ўзи, автоматик, реал вақтда бажаради.
-      </p>
+      
     </div>
 
     <div class="card collapsible" id="versionsCard" style="border-left:4px solid var(--navy-2);">
@@ -1499,8 +1498,19 @@
     <div class="section-divider">🔧 Кенгайтирилган созламалар — камдан-кам керак бўлади, номига босиб очинг</div>
 
     <div class="card collapsible" id="systemCheckCard" style="border-left:4px solid var(--navy-2);">
-      <h2>🧪 Тизимни текшириш <span class="chev2">▸</span></h2>
+      <h2>🛠 Техник <span class="chev2">▸</span></h2>
       <div class="collapse-body">
+<div class="actions-row">
+        <button class="btn gold" id="cloudSyncNowBtn">Ҳозир булутга сақлаш</button>
+        <button class="btn outline" id="cloudRestoreBtn">Булутдан тиклаш</button>
+        <button class="btn outline" id="cloudAuthCheckBtn">🔍 Autentifikatsiya ҳолати</button>
+</div>
+<p style="font-size:12.5px;color:var(--muted);margin-bottom:0;">
+        «Булутдан тиклаш» шу қурилмадаги жорий маълумотни булутдаги нусха билан алмаштиради. Одатда бунга ҳожат
+        йўқ — тизим буни ўзи, автоматик, реал вақтда бажаради.
+      </p>
+<hr style="border:0;border-top:1px solid var(--line);margin:16px 0;">
+<h3>🧪 Тизимни текшириш</h3>
       <p style="font-size:13px;color:var(--muted);margin-top:-8px;">
         Дастурга ўзгартириш киритилгандан кейин, асосий функциялар (сақлаш, ҳисоб-китоблар, булут, маълумот
         бутунлиги) тўғри ишлаётганини бир тугма билан текшириб кўринг. Бу текшириш ҳақиқий маълумотингизни
@@ -3017,7 +3027,7 @@ function kh_on(el, ev, fn){ if(el) el.addEventListener(ev, fn); }
       records:   ["📅 Ойлик жадвал", "Барча ёзувлар"],
       summary:   ["Ойлик хулоса", "🏆 Шофёрлар рейтинги"],
       yearly:    ["Йиллик хулоса"],
-      debts:     ["Шофёрлар бўйича қарз ҳолати"],
+      debts:     ["Мен томонимдан олинган нақд пул"],
       dashboard: ["🔴 Эътибор талаб қилади", "💰 Молиявий занжир"]
     };
     const CHEV = '<span class="chev2">▸</span>';
@@ -3112,10 +3122,9 @@ function kh_on(el, ev, fn){ if(el) el.addEventListener(ev, fn); }
     document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
     document.getElementById("view-"+viewName).classList.add("active");
     if(viewName === "records"){ renderRecords(); renderPivot(); }
-    if(viewName === "summary") renderSummary();
+    if(viewName === "summary"){ renderSummary(); renderYearly(); }
     if(viewName === "settings") { renderCarsList(); renderAuditLog(); }
     if(viewName === "expenses") renderExpenses();
-    if(viewName === "yearly") renderYearly();
     if(viewName === "debts") renderDebts();
     if(viewName === "dashboard") renderDashboard();
     window.scrollTo({top:0, behavior:"smooth"});
@@ -4094,7 +4103,7 @@ ${XL_PAGE}
         attentionItems.push({color:"var(--gold)", text:`🔧 ${esc(c.name)} — ${diffDays<0 ? `ТО санаси ўтиб кетган (${c.toSana})` : (diffDays===0?`ТО бугун`:`ТОгача ${diffDays} кун`)}`});
       }
     });
-    const debtLimit = loadDashDebtLimit();
+    const debtLimit = 0;   // шофёр қарзи бўлими яширилган
     if(debtLimit > 0){
       const perDriverDebt = {};
       records.forEach(r=>{
@@ -9960,7 +9969,7 @@ ${XL_PAGE}
     const activeEl = document.querySelector(".view.active");
     const viewName = activeEl ? activeEl.id.replace("view-","") : "entry";
     if(viewName === "records"){ renderRecords(); renderPivot(); }
-    else if(viewName === "summary") renderSummary();
+    else if(viewName === "summary"){ renderSummary(); renderYearly(); }
     else if(viewName === "settings"){ renderCarsList(); renderAuditLog(); }
     else if(viewName === "expenses") renderExpenses();
     else if(viewName === "yearly") renderYearly();
