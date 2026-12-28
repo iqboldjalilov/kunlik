@@ -628,7 +628,7 @@
         <div data-agf="yonalish"><label>Йўналиш</label><input type="text" id="ag_yonalish" list="agRouteList"><datalist id="agRouteList"></datalist></div>
         <div><label>Умумий тушум</label><input type="number" id="ag_tushum" min="0" step="1000" required></div>
         <div data-agf="yoqilgi"><label>Ёқилғи харажати</label><input type="number" id="ag_yoqilgi" min="0" step="1000" value="0"></div>
-        <div data-agf="topshirilgan"><label>Топширилган сумма</label><input type="number" id="ag_topshirilgan" min="0" step="1000" placeholder="Шофёр топширган"></div>
+        <div data-agf="topshirilgan"><label>Шофёр берган пул</label><input type="number" id="ag_topshirilgan" min="0" step="1000" placeholder="Шофёр топширган"></div>
         <button type="button" class="more-toggle" id="agMoreToggle"><span class="chev">▸</span> Қўшимча (йўл, бошқа харажат, км)</button>
         <div class="more-fields hidden" id="agMoreWrap">
           <div data-agf="yol"><label>Йўл харажати</label><input type="number" id="ag_yol" min="0" step="1000" value="0"></div>
@@ -651,7 +651,7 @@
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>№</th><th>Сана</th><th>Мошина</th><th>Шофёр</th><th>Тушум</th><th>Топширилган</th><th>Ҳолат</th></tr></thead>
+          <thead><tr><th>№</th><th>Сана</th><th>Мошина</th><th>Шофёр</th><th>Тушум</th><th>Шофёр берган</th><th>Ҳолат</th></tr></thead>
           <tbody id="agentTodayBody"></tbody>
         </table>
       </div>
@@ -676,7 +676,7 @@
           <select id="agPivotMetric">
             <option value="tushum">Тушум</option>
             <option value="sof">Соф тушум</option>
-            <option value="topshirilgan">Топширилган сумма</option>
+            <option value="topshirilgan">Шофёр берган пул</option>
           </select>
         </div>
         <div class="fld">
@@ -822,7 +822,7 @@
           <input type="number" id="f_yoqilgi" min="0" step="1000" value="0">
         </div>
         <div>
-          <label>Топширилган сумма (сўм)<span class="help-ic" data-tip="Шофёр сафардан қайтиб, қўлга топшираётган нақд сумма. Соф тушумдан кам топширса — қарз ҳосил бўлади.">?</span></label>
+          <label>Шофёр берган пул (сўм)<span class="help-ic" data-tip="Шофёр сафардан қайтиб, қўлга топшираётган нақд сумма. Соф тушумдан кам топширса — қарз ҳосил бўлади.">?</span></label>
           <input type="number" id="f_topshirilgan" min="0" step="1000" placeholder="Шофёр қўлга топширган сумма">
         </div>
         <button type="button" class="more-toggle" id="moreFieldsToggle"><span class="chev">▸</span> Қўшимча майдонлар (йўл харажати, бошқа харажат, км)</button>
@@ -877,7 +877,7 @@
           <select id="pivotMetric">
             <option value="tushum">Тушум</option>
             <option value="sof">Соф тушум</option>
-            <option value="topshirilgan">Топширилган сумма</option>
+            <option value="topshirilgan">Шофёр берган пул</option>
           </select>
         </div>
         <div class="fld">
@@ -956,6 +956,7 @@
 
   <!-- SUMMARY VIEW -->
   <section class="view" id="view-summary">
+    <div class="home-hero">Танланган ойда соф тушум қанча?<b id="heroSum">…</b><small>сўм</small></div>
     <div class="status-legend">
       <span><span class="status-dot good"></span>Яшил — яхши / норма бўйича</span>
       <span><span class="status-dot warn"></span>Сариқ — эътибор талаб қилади</span>
@@ -1070,17 +1071,18 @@
 
   <!-- DEBTS VIEW -->
   <section class="view" id="view-debts">
+    <div class="home-hero">Ҳали олинмаган пул қанча?<b id="heroCash">…</b><small>сўм</small></div>
     <div class="card" style="display:none;border-left:4px solid var(--gold);">
       <p style="margin:0;font-size:13px;color:var(--muted);">
-        Ҳар ёзувда "Топширилган сумма" соф тушумдан кам бўлса, фарқи шофёр қарзи сифатида ҳисобланади. Топширилган сумма киритилмаса, қарз ҳисобланмайди. Қуйида қайд этилган тўловлар қарздан автоматик айирилади.
+        Ҳар ёзувда "Шофёр берган пул" соф тушумдан кам бўлса, фарқи шофёр қарзи сифатида ҳисобланади. Шофёр берган пул киритилмаса, қарз ҳисобланмайди. Қуйида қайд этилган тўловлар қарздан автоматик айирилади.
       </p>
     </div>
     <div class="card" style="display:none;">
-      <h2>Шофёрлар бўйича қарз ҳолати<span class="help-ic" data-tip="Қарз (қолдиқ) = Жами соф тушум − Жами топширилган − Қайд этилган тўлов. Мусбат сон — шофёр сизга қарздор эканини билдиради.">?</span></h2>
+      <h2>Шофёрлар бўйича қарз ҳолати<span class="help-ic" data-tip="Қарз (қолдиқ) = Жами соф тушум − Шофёрлар берган − Қайд этилган тўлов. Мусбат сон — шофёр сизга қарздор эканини билдиради.">?</span></h2>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Шофёр</th><th>Жами соф тушум</th><th>Жами топширилган</th><th>Қайд этилган тўлов</th><th>Қарз (қолдиқ)</th></tr>
+            <tr><th>Шофёр</th><th>Жами соф тушум</th><th>Шофёрлар берган</th><th>Қайд этилган тўлов</th><th>Қарз (қолдиқ)</th></tr>
           </thead>
           <tbody id="debtsBody"></tbody>
         </table>
@@ -1123,17 +1125,17 @@
     </div>
 
     <div class="card" style="border-left:4px solid var(--gold);">
-      <h2>Мен томонимдан олинган нақд пул</h2>
+      <h2>Мен олган пул</h2>
       <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
         Шофёрлар топширган умумий суммадан шахсан мен қанча нақд пул олганим, ва ундан нималарга сарфлаганим —
-        ҳаммаси шу ерда, бир занжир кўринишида: <b>Топширилган → Олдим → Сарфладим → Қўлимда қолгани</b>.
+        ҳаммаси шу ерда, бир занжир кўринишида: <b>Шофёр берган → Олдим → Сарфладим → Қўлимда қолгани</b>.
       </p>
       <div class="grid-cards" style="margin-bottom:0;">
-        <div class="stat"><div class="label">Жами топширилган сумма<span class="help-ic" data-tip="Барча кунлик ёзувлардаги 'Топширилган сумма' майдонларининг йиғиндиси — шофёрлар сиздан жами қанча пул топширгани.">?</span></div><div class="value" id="ct_topshirilgan">0 сўм</div></div>
-        <div class="stat"><div class="label">Мен олган нақд пул<span class="help-ic" data-tip="Шу бўлимда қайд этилган барча 'нақд олиш' ёзувларининг йиғиндиси.">?</span></div><div class="value" id="ct_olingan">0 сўм</div></div>
-        <div class="stat" id="ct_qoldiq_box"><div class="label">Ҳали олинмаган<span class="help-ic" data-tip="Ҳали олинмаган = Жами топширилган сумма − Мен олган нақд пул. Бу — топширилган пулдан ҳали сиз олмаган, шофёрларда/касса да қолиши керак бўлган сумма.">?</span></div><div class="value" id="ct_qoldiq">0 сўм</div></div>
+        <div class="stat"><div class="label">Шофёрлар берган жами пул<span class="help-ic" data-tip="Барча кунлик ёзувлардаги 'Шофёр берган пул' майдонларининг йиғиндиси — шофёрлар сиздан жами қанча пул топширгани.">?</span></div><div class="value" id="ct_topshirilgan">0 сўм</div></div>
+        <div class="stat"><div class="label">Мен олган пул<span class="help-ic" data-tip="Шу бўлимда қайд этилган барча 'нақд олиш' ёзувларининг йиғиндиси.">?</span></div><div class="value" id="ct_olingan">0 сўм</div></div>
+        <div class="stat" id="ct_qoldiq_box"><div class="label">Ҳали олинмаган<span class="help-ic" data-tip="Ҳали олинмаган = Шофёрлар берган жами пул − Мен олган пул. Бу — топширилган пулдан ҳали сиз олмаган, шофёрларда/касса да қолиши керак бўлган сумма.">?</span></div><div class="value" id="ct_qoldiq">0 сўм</div></div>
         <div class="stat"><div class="label">Шундан сарфладим<span class="help-ic" data-tip="Олган нақд пулингиздан лизинг тўлови, ҳамкорга берилган пул ва бошқа мақсадларга сарфланган умумий сумма (қуйида қайд этилади).">?</span></div><div class="value" id="cs_sarflangan">0 сўм</div></div>
-        <div class="stat" id="cs_qoldiq_box"><div class="label">Ҳозир қўлимда<span class="help-ic" data-tip="Ҳозир қўлимда = Мен олган нақд пул − Сарфладим. Бу — олинган пулдан ҳали сарфланмаган, қўлда қолиши керак бўлган сумма.">?</span></div><div class="value" id="cs_qoldiq">0 сўм</div></div>
+        <div class="stat" id="cs_qoldiq_box"><div class="label">Ҳозир қўлимда<span class="help-ic" data-tip="Ҳозир қўлимда = Мен олган пул − Сарфладим. Бу — олинган пулдан ҳали сарфланмаган, қўлда қолиши керак бўлган сумма.">?</span></div><div class="value" id="cs_qoldiq">0 сўм</div></div>
       </div>
       <span id="cs_olingan" style="display:none;"></span>
 
@@ -1162,7 +1164,7 @@
       <div class="table-wrap" style="margin-top:8px;">
         <table>
           <thead>
-            <tr><th>Машина</th><th>Жами топширилган</th><th>Мен олган нақд пул</th><th>Қолдиқ</th></tr>
+            <tr><th>Машина</th><th>Шофёрлар берган</th><th>Мен олган пул</th><th>Ҳали олинмаган</th></tr>
           </thead>
           <tbody id="cashTakenByCarBody"></tbody>
         </table>
@@ -1171,14 +1173,14 @@
       <hr style="border:0;border-top:1px solid var(--line);margin:20px 0;">
       <h3 style="margin:0 0 4px;">📅 Ойлар кесимида</h3>
       <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">
-        Ҳар ойда жами топширилган сумма, ўша ойда сиз олган нақд пул ва ой якунидаги қолдиқ. Юқоридаги умумий кўрсаткич ўзгармасдан сақланади.
+        Ҳар ойда жами шофёр берган пул, ўша ойда сиз олган нақд пул ва ой якунидаги қолдиқ. Юқоридаги умумий кўрсаткич ўзгармасдан сақланади.
         Агар олган пулингизнинг бир қисми <b>олдинги ойда олинмай қолган қолдиқ</b> бўлса, пастдаги формада «Шундан олдинги ойлар қолдиғи ҳисобига» майдонини тўлдиринг:
         ёзув битта қолади (сана ва жами сумма ўзгармайди), жадвалда эса ўша қисм энг эски қолдиқдан бошлаб ёпилади.
       </p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Ой</th><th>Топширилган</th><th>Олинган</th><th>Ой қолдиғи</th><th>Ортиб келган (жамланма)</th></tr>
+            <tr><th>Ой</th><th>Шофёр берган</th><th>Олинган</th><th>Ой қолдиғи</th><th>Ортиб келган (жамланма)</th></tr>
           </thead>
           <tbody id="cashTakenByMonthBody"></tbody>
         </table>
@@ -1285,6 +1287,7 @@
 
   <!-- EXPENSES VIEW (алоҳида, ёзувлар/ҳисоботларга алоқаси йўқ) -->
   <section class="view" id="view-expenses">
+    <div class="home-hero">Бу ойда қанча харажат бўлди?<b id="heroExp">…</b><small>сўм</small></div>
     <div class="card" style="border-left:4px solid var(--bad);">
       <p style="margin:0;font-size:13px;color:var(--muted);">
         ⚠️ Бу бўлим мустақил хисоб-китоб — юқоридаги кунлик тушум/ойлик хулосага ҳеч қандай таъсир қилмайди ва улардан алоҳида сақланади.
@@ -3049,7 +3052,7 @@ function kh_on(el, ev, fn){ if(el) el.addEventListener(ev, fn); }
       records:   ["📅 Ойлик жадвал", "Барча ёзувлар"],
       summary:   ["Ойлик хулоса", "🏆 Шофёрлар рейтинги"],
       yearly:    ["Йиллик хулоса"],
-      debts:     ["Мен томонимдан олинган нақд пул"],
+      debts:     ["Мен олган пул"],
       dashboard: ["🔴 Эътибор талаб қилади", "💰 Молиявий занжир"]
     };
     const CHEV = '<span class="chev2">▸</span>';
@@ -3986,6 +3989,7 @@ ${XL_PAGE}
     const bizExpByCar = expensesByCarForMonth(month);
     const bizStatsByCar = expenseStatsByCarForMonth(month);
 
+    document.getElementById("heroSum").textContent = fmt(grandSof);
     document.getElementById("summaryTotals").innerHTML = `
       <div class="stat"><div class="label">Умумий тушум</div><div class="value" data-target="${grandTushum}"></div></div>
       <div class="stat"><div class="label">Жами харажат</div><div class="value" data-target="${grandXarajat}"></div></div>
@@ -4124,7 +4128,7 @@ ${XL_PAGE}
       return `<button type="button" class="car-card ${cls}" data-homecar="${esc(c.name)}"><strong>${esc(c.name)}</strong><strong class="${cls}">● ${status}</strong><span>${sub}</span></button>`;
     }).join("");
     el.innerHTML = `<div class="home-hero">Бугунги тушум<b>${fmt(add(todays, r=>r.tushum))}</b><small>сўм · ${todays.length} та ёзув</small></div>
-      <div class="home-two"><div class="home-box">Топширилган<b>${fmt(add(todays, r=>r.topshirilgan))}</b></div><div class="home-box">Қўлда нақд<b>${fmt(cash)}</b></div></div>
+      <div class="home-two"><div class="home-box">Шофёр берган<b>${fmt(add(todays, r=>r.topshirilgan))}</b></div><div class="home-box">Қўлда нақд<b>${fmt(cash)}</b></div></div>
       <h3>Мошиналар бугун</h3><div class="home-cars">${cards}</div>`;
     el.querySelectorAll("[data-homecar]").forEach(b=> b.addEventListener("click", ()=>{
       const name = b.dataset.homecar;
@@ -5215,9 +5219,9 @@ ${XL_PAGE}
         </span>
       </div>
       <div class="grid-cards" style="margin-bottom:14px;">
-        <div class="stat"><div class="label">Шу ой — жами топширилган<span class="help-ic" data-tip="Шу ойдаги барча кунлар учун 'Топширилган сумма' майдонларининг йиғиндиси.">?</span></div><div class="value">${fmt(monthOlingan+monthQolmagan)}</div></div>
-        <div class="stat pos"><div class="label">Шундан олинган (яшил кунлар)<span class="help-ic" data-tip="Шу ойдаги, юқорида яшил рангда белгиланган кунлар учун топширилган суммаларнинг йиғиндиси — булар нақд пул билан аллақачон қопланган.">?</span></div><div class="value">${fmt(monthOlingan)}</div></div>
-        <div class="stat"><div class="label">Шу ой — қолдиқ (олинмаган)<span class="help-ic" data-tip="Шу ойдаги, яшил белгиланмаган кунлар учун топширилган суммаларнинг йиғиндиси — булар ҳали нақд пул билан қопланмаган.">?</span></div><div class="value neg">${fmt(monthQolmagan)}</div></div>
+        <div class="stat"><div class="label">Шу ой — шофёрлар берган<span class="help-ic" data-tip="Шу ойдаги барча кунлар учун 'Топширилган сумма' майдонларининг йиғиндиси.">?</span></div><div class="value">${fmt(monthOlingan+monthQolmagan)}</div></div>
+        <div class="stat pos"><div class="label">Шундан мен олдим (яшил кунлар)<span class="help-ic" data-tip="Шу ойдаги, юқорида яшил рангда белгиланган кунлар учун топширилган суммаларнинг йиғиндиси — булар нақд пул билан аллақачон қопланган.">?</span></div><div class="value">${fmt(monthOlingan)}</div></div>
+        <div class="stat"><div class="label">Шу ой — ҳали олинмаган<span class="help-ic" data-tip="Шу ойдаги, яшил белгиланмаган кунлар учун топширилган суммаларнинг йиғиндиси — булар ҳали нақд пул билан қопланмаган.">?</span></div><div class="value neg">${fmt(monthQolmagan)}</div></div>
       </div>
       <table class="pivot-table">
         <thead>${head}</thead>
@@ -5876,6 +5880,7 @@ ${XL_PAGE}
     const qoldiq = totalTopshirilgan - totalOlingan;
     document.getElementById("ct_topshirilgan").textContent = fmt(totalTopshirilgan);
     document.getElementById("ct_olingan").textContent = fmt(totalOlingan);
+    document.getElementById("heroCash").textContent = fmt(qoldiq);
     const qEl = document.getElementById("ct_qoldiq");
     qEl.textContent = fmt(qoldiq);
     qEl.className = "value " + (qoldiq < 0 ? "neg" : "pos");
@@ -7201,6 +7206,7 @@ ${XL_PAGE}
     const allQoldiq = allTotal - allQoplangan;
     const openCount = expenses.filter(x=> Number(x.summa||0) - Number(x.qoplangan||0) > 0).length;
     const headStyle = 'grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:-6px;';
+    document.getElementById("heroExp").textContent = fmt(monthTotal);
     document.getElementById("expenseTodayStats").innerHTML = `
       <div style="${headStyle}">Умумий — барча вақт бўйича</div>
       <div class="stat"><div class="label">Жами қилинган харажат (${expenses.length} та)</div><div class="value">${fmt(allTotal)}</div></div>
