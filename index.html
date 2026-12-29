@@ -555,6 +555,31 @@
     #bottomTabBar button.fab .ic{font-size:32px;line-height:1;}
   }
 </style>
+
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* «Графит» кўриниши */
+  :root{--navy:#0C111D;--navy-2:#232B3D;--gold:#1D4ED8;--gold-soft:#DBE4FF;--paper:#F6F7F9;--ink:#0C111D;--muted:#525B6B;--line:#E4E7EC;}
+  [data-theme="dark"]{--paper:#10151f;--ink:#e7ecf5;--muted:#93a0b5;--line:#293449;--gold-soft:#293a66;}
+  body,input,select,textarea,button{font-family:"IBM Plex Sans",sans-serif !important;}
+  body{background:var(--paper);font-variant-numeric:tabular-nums;}
+  header{border-bottom:0;background:var(--navy);}
+  .card,.stat,.home-box,.car-card{border-radius:10px;box-shadow:none;}
+  .card,.stat,.home-box{border:1px solid var(--line);}
+  .card{border-left:1px solid var(--line) !important;}
+  .home-hero{border-radius:10px;} .home-hero small{color:#A6AEBF;}
+  .btn,input,select,textarea{border-radius:8px;}
+  .btn.gold,nav button.active{background:#1D4ED8;color:#fff;border-color:#1D4ED8;}
+  .btn.gold:hover{background:#1e40af;}
+  [data-theme="dark"] .card h2,[data-theme="dark"] .stat .value{color:#e7ecf5;}
+  .pill{color:#0C111D;} [data-theme="dark"] .pill{color:#e7ecf5;}
+  @media screen and (min-width:900px){
+    #mainApp{padding-left:220px;}
+    #mainApp header nav{position:fixed;left:0;top:0;bottom:0;width:220px;box-sizing:border-box;display:flex;flex-direction:column;flex-wrap:nowrap;gap:4px;padding:24px 14px;background:#0C111D;overflow-y:auto;z-index:400;}
+    #mainApp header nav button{border:0;border-radius:8px;text-align:left;padding:12px 14px;font-size:14px;flex:none;}
+  }
+  @media(max-width:760px){#bottomTabBar button.fab{background:#1D4ED8;color:#fff;border-radius:14px;}}
+</style>
 </head>
 <body>
 
