@@ -4150,15 +4150,37 @@ ${XL_PAGE}
   }
 
   // Охирги 30 кун тушуми
-  function homeChartHtml(){
+  function homeChartDays(){
     const days = [];
     for(let i = 29; i >= 0; i--){ const x = new Date(); x.setDate(x.getDate() - i); days.push(localDateStr(x)); }
+    return days;
+  }
+  function homeChartHtml(){
+    const days = homeChartDays();
     const vals = days.map(day=> records.filter(r=> r.sana === day).reduce((a,r)=> a + Number(r.tushum||0), 0));
     const max = Math.max(...vals, 1);
-    const bars = vals.map((v,i)=> `<div title="${fmtDate(days[i])}: ${fmt(v)}" style="flex:1;height:${Math.max(2, Math.round(v/max*100))}%;background:${i===29?'#1D4ED8':'#B9C6EA'};border-radius:3px 3px 0 0;"></div>`).join("");
-    return `<div class="home-box" style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;gap:8px;">Охирги 30 кун тушуми<span style="color:var(--muted);">энг юқори: ${fmt(max)}</span></div>
-      <div role="img" aria-label="Охирги 30 кунлик тушум графиги" style="display:flex;align-items:flex-end;gap:2px;height:90px;margin-top:10px;">${bars}</div>
-      <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px;"><span>${fmtDate(days[0])}</span><span>${fmtDate(days[29])}</span></div></div>`;
+    // Ўртача: ёзув йўқ кунлар ва тугамаган бугун кирмайди
+    const done = vals.slice(0,29).filter(v=> v > 0);
+    const avg = done.length ? done.reduce((a,v)=> a+v, 0) / done.length : 0;
+    const H = 130, BASE = 18;
+    const bars = vals.map((v,i)=> `<button type="button" data-chartday="${days[i]}" aria-label="${fmtDate(days[i])}: ${fmt(v)}" style="flex:1 0 34px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;">
+        <span style="font-size:11px;font-weight:700;white-space:nowrap;margin-bottom:3px;position:relative;z-index:1;background:var(--card);">${fmt(Math.round(v/1000))}</span>
+        <span style="display:block;width:100%;height:${Math.max(2, Math.round(v/max*H))}px;background:${i===29?'#1D4ED8':'#B9C6EA'};border-radius:3px 3px 0 0;"></span>
+        <span style="font-size:11px;color:var(--muted);height:${BASE}px;line-height:${BASE}px;">${Number(days[i].slice(8))}</span></button>`).join("");
+    const line = avg ? `<div style="position:absolute;left:0;right:0;bottom:${BASE + Math.round(avg/max*H)}px;border-top:2px dashed #525B6B;pointer-events:none;"></div>` : "";
+    return `<div class="home-box" style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">Охирги 30 кун тушуми (минг сўмда)<span style="color:var(--muted);">┄ кунлик ўртача: ${fmt(Math.round(avg/1000))}</span></div>
+      <div id="homeChartScroll" style="overflow-x:auto;margin-top:10px;"><div style="position:relative;display:flex;align-items:flex-end;gap:3px;min-width:1107px;">${bars}${line}</div></div>
+      <div id="homeChartInfo" style="margin-top:8px;color:var(--muted);">Тафсилот учун устунни босинг</div></div>`;
+  }
+  function bindHomeChart(root){
+    const sc = root.querySelector("#homeChartScroll");
+    if(sc) requestAnimationFrame(()=>{ sc.scrollLeft = sc.scrollWidth; });   // аввал охирги кунлар кўринади
+    root.querySelectorAll("[data-chartday]").forEach(b=> b.addEventListener("click", ()=>{
+      const day = b.dataset.chartday, per = {};
+      records.filter(r=> r.sana === day).forEach(r=>{ per[r.mashina] = (per[r.mashina]||0) + Number(r.tushum||0); });
+      const lines = Object.keys(per).map(n=> `<div style="display:flex;justify-content:space-between;gap:12px;"><span>${esc(n)}</span><strong>${fmt(per[n])}</strong></div>`).join("");
+      root.querySelector("#homeChartInfo").innerHTML = `<div style="color:var(--ink);"><strong>${fmtDate(day)}</strong> — жами ${fmt(Object.values(per).reduce((a,v)=>a+v,0))}${lines || "<div>Ёзув йўқ</div>"}</div>`;
+    }));
   }
 
   // Бош саҳифадаги эмодзиларни бир хил чизиқли белгига алмаштириш
@@ -4201,6 +4223,7 @@ ${XL_PAGE}
     el.innerHTML = `<div class="home-hero">Бугунги тушум<b>${fmt(add(todays, r=>r.tushum))}</b><small>сўм · ${todays.length} та ёзув</small>${homeMonthHtml()}</div>
       <div class="home-two"><div class="home-box">Шофёр берган<b>${fmt(add(todays, r=>r.topshirilgan))}</b></div><div class="home-box">Қўлда нақд<b>${fmt(cash)}</b></div></div>
       <h3>Мошиналар бугун</h3><div class="home-cars">${cards}</div>${homeChartHtml()}`;
+    bindHomeChart(el);
     el.querySelectorAll("[data-homecar]").forEach(b=> b.addEventListener("click", ()=>{
       const name = b.dataset.homecar;
       if(todays.some(r=> r.mashina === name)){
