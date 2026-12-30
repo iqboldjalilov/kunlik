@@ -4216,18 +4216,24 @@ ${XL_PAGE}
     return { today, month, day, mon, given, taken, spent, unpaid: pivotActualTotals(month) };
   }
   const finLine = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #2A3348;"><span>${a}</span><strong style="white-space:nowrap;">${b}</strong></div>`;
-  // Ойлар бўйича жам; ойни боссангиз, ҳар бир ёзуви очилади
+  const finTotal = (title, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 8px;margin-bottom:10px;background:#1A2236;border-radius:8px;color:#E8D488;font-weight:700;"><span>${title}</span><span style="white-space:nowrap;">${fmt(v)}</span></div>`;
+  function finDays(list, val, label){
+    const by = {};
+    list.forEach(x=>{ (by[x.sana] = by[x.sana] || []).push(x); });
+    return Object.keys(by).sort().reverse().map(day=> `<div style="margin-top:8px;font-weight:700;">${fmtDate(day)}</div>`
+      + by[day].map(x=> finLine(label(x), fmt(val(x)))).join("") + finTotal(`${fmtDate(day)} жами`, finSum(by[day], val))).join("");
+  }
+  // Ойлар бўйича жам; ойни боссангиз, кунлар ва уларнинг жами очилади
   function finMonths(list, val, label){
     const by = {};
     list.forEach(x=>{ const m = String(x.sana||"").slice(0,7); (by[m] = by[m] || []).push(x); });
-    return Object.keys(by).sort().reverse().map((m,i)=> `<details ${i===0?"open":""}><summary style="cursor:pointer;padding:8px 0;font-weight:700;">${m} — ${fmt(finSum(by[m], val))} (${by[m].length} та)</summary>${
-      by[m].slice().sort((a,b)=> String(b.sana).localeCompare(String(a.sana))).map(x=> finLine(`${fmtDate(x.sana)} · ${label(x)}`, fmt(val(x)))).join("")}</details>`).join("") || "<div>Ёзув йўқ</div>";
+    return Object.keys(by).sort().reverse().map((m,i)=> `<details ${i===0?"open":""}><summary style="cursor:pointer;padding:8px 0;font-weight:700;">${m} — ${fmt(finSum(by[m], val))}</summary>${finDays(by[m], val, label)}</details>`).join("") || "<div>Ёзув йўқ</div>";
   }
   function finDetail(key, d){
     const car = r => `${esc(r.mashina||"—")}${r.shofyor ? " · " + esc(r.shofyor) : ""}`;
     const note = x => esc([x.turi || x.mashina || "Умумий", x.izoh].filter(Boolean).join(" · "));
     const sof = r => Number(r.tushum||0) - finExp(r);
-    const dayList = (val, extra) => d.day.map(r=> finLine(car(r) + (extra ? extra(r) : ""), fmt(val(r)))).join("") || "<div>Бугун ёзув йўқ</div>";
+    const dayList = (val, extra) => d.day.length ? d.day.map(r=> finLine(car(r) + (extra ? extra(r) : ""), fmt(val(r)))).join("") + finTotal(`${fmtDate(d.today)} жами`, finSum(d.day, val)) : "<div>Бугун ёзув йўқ</div>";
     if(key === "dt") return dayList(r=>r.tushum);
     if(key === "dx") return dayList(finExp, r=> `<br><small>ёқилғи ${fmt(r.yoqilgi)} · йўл ${fmt(r.yol)} · бошқа ${fmt(r.boshqa)}</small>`);
     if(key === "ds") return dayList(sof, r=> `<br><small>${fmt(r.tushum)} − ${fmt(finExp(r))}</small>`);
@@ -4248,10 +4254,10 @@ ${XL_PAGE}
     const rows = Object.keys(totals).filter(x=> x.slice(0,7) === d.month).sort().map(x=>{
       const paid = Math.min(left, totals[x]); left -= paid;
       return totals[x] > paid ? finLine(`${fmtDate(x)}<br><small>берилган ${fmt(totals[x])}${paid ? " · олинган " + fmt(paid) : ""}</small>`, fmt(totals[x] - paid)) : "";
-    }).join("");
+    }).join("") + (u.rest > 0 ? finTotal("Олинмаган жами", u.rest) : "");
     return finLine("Шу ой шофёрлар берган", fmt(u.top)) + finLine("− Шундан мен олдим", fmt(u.given)) + finLine("= Ҳали олинмаган", fmt(u.rest))
       + finLine("Шу ойда олинган нақд", fmt(u.cashInMonth)) + finLine("шундан олдинги ой қарзига", fmt(u.priorPaid))
-      + "<h4>Олинмаган кунлар</h4>" + (rows || "<div>Ҳаммаси олинган</div>");
+      + "<h4>Олинмаган кунлар</h4>" + (u.rest > 0 ? rows : "<div>Ҳаммаси олинган</div>");
   }
   function finHtml(){
     const d = finData();
