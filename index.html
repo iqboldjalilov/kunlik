@@ -779,7 +779,7 @@
       <div id="dashAttentionList"></div>
     </div>
 
-    <div class="card" style="border-left:4px solid var(--gold);">
+    <div class="card" style="display:none;">
       <h2>💰 Молиявий занжир</h2>
       <div class="grid-cards" id="dashFinanceGrid"></div>
       <div class="grid-cards" style="margin-top:12px;" id="dashCashFlowGrid"></div>
@@ -4203,6 +4203,73 @@ ${XL_PAGE}
     });
   }
 
+  // ===== Молиявий занжир (тепада): суммани боссангиз, нимадан ҳосил бўлгани чиқади =====
+  let homeSel = null;
+  const finExp = r => Number(r.yoqilgi||0) + Number(r.yol||0) + Number(r.boshqa||0);
+  const finSum = (list, f) => list.reduce((a,x)=> a + Number(f(x)||0), 0);
+  function finData(){
+    const today = localDateStr(), month = today.slice(0,7);
+    const day = records.filter(r=> r.sana === today);
+    const mon = records.filter(r=> r.sana && r.sana.slice(0,7) === month && r.sana <= today);
+    const given = records.filter(r=> r.topshirilgan !== null && r.topshirilgan !== undefined);
+    const taken = finSum(cashTaken, x=>x.summa), spent = finSum(cashSpend, x=>x.summa);
+    return { today, month, day, mon, given, taken, spent, unpaid: pivotActualTotals(month) };
+  }
+  const finLine = (a, b) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #2A3348;"><span>${a}</span><strong style="white-space:nowrap;">${b}</strong></div>`;
+  // Ойлар бўйича жам; ойни боссангиз, ҳар бир ёзуви очилади
+  function finMonths(list, val, label){
+    const by = {};
+    list.forEach(x=>{ const m = String(x.sana||"").slice(0,7); (by[m] = by[m] || []).push(x); });
+    return Object.keys(by).sort().reverse().map((m,i)=> `<details ${i===0?"open":""}><summary style="cursor:pointer;padding:8px 0;font-weight:700;">${m} — ${fmt(finSum(by[m], val))} (${by[m].length} та)</summary>${
+      by[m].slice().sort((a,b)=> String(b.sana).localeCompare(String(a.sana))).map(x=> finLine(`${fmtDate(x.sana)} · ${label(x)}`, fmt(val(x)))).join("")}</details>`).join("") || "<div>Ёзув йўқ</div>";
+  }
+  function finDetail(key, d){
+    const car = r => `${esc(r.mashina||"—")}${r.shofyor ? " · " + esc(r.shofyor) : ""}`;
+    const note = x => esc([x.turi || x.mashina || "Умумий", x.izoh].filter(Boolean).join(" · "));
+    const sof = r => Number(r.tushum||0) - finExp(r);
+    const dayList = (val, extra) => d.day.map(r=> finLine(car(r) + (extra ? extra(r) : ""), fmt(val(r)))).join("") || "<div>Бугун ёзув йўқ</div>";
+    if(key === "dt") return dayList(r=>r.tushum);
+    if(key === "dx") return dayList(finExp, r=> `<br><small>ёқилғи ${fmt(r.yoqilgi)} · йўл ${fmt(r.yol)} · бошқа ${fmt(r.boshqa)}</small>`);
+    if(key === "ds") return dayList(sof, r=> `<br><small>${fmt(r.tushum)} − ${fmt(finExp(r))}</small>`);
+    if(key === "ms"){
+      const cars = [...new Set(d.mon.map(r=> r.mashina))];
+      return finLine("Тушум", fmt(finSum(d.mon, r=>r.tushum))) + finLine("− Харажат", fmt(finSum(d.mon, finExp)))
+        + cars.map(c=>{ const l = d.mon.filter(r=> r.mashina === c); return finLine(`${esc(c)}<br><small>${fmt(finSum(l, r=>r.tushum))} − ${fmt(finSum(l, finExp))}</small>`, fmt(finSum(l, sof))); }).join("")
+        + finMonths(d.mon, sof, car);
+    }
+    if(key === "top") return finMonths(d.given, r=>r.topshirilgan, car);
+    if(key === "tk") return finMonths(cashTaken, x=>x.summa, note);
+    if(key === "sp") return finMonths(cashSpend, x=>x.summa, note);
+    if(key === "hand") return finLine("Олдим", fmt(d.taken)) + finLine("− Сарфладим", fmt(d.spent)) + finLine("= Ҳозир қўлимда", fmt(d.taken - d.spent))
+      + "<h4>Олинган пуллар</h4>" + finMonths(cashTaken, x=>x.summa, note) + "<h4>Сарфлар</h4>" + finMonths(cashSpend, x=>x.summa, note);
+    // Шу ой ҳали олинмаган: нақд пул аввал эски кунларни ёпади
+    const u = d.unpaid, totals = computeTakenCutoff().dayTotals;
+    let left = u.given;
+    const rows = Object.keys(totals).filter(x=> x.slice(0,7) === d.month).sort().map(x=>{
+      const paid = Math.min(left, totals[x]); left -= paid;
+      return totals[x] > paid ? finLine(`${fmtDate(x)}<br><small>берилган ${fmt(totals[x])}${paid ? " · олинган " + fmt(paid) : ""}</small>`, fmt(totals[x] - paid)) : "";
+    }).join("");
+    return finLine("Шу ой шофёрлар берган", fmt(u.top)) + finLine("− Шундан мен олдим", fmt(u.given)) + finLine("= Ҳали олинмаган", fmt(u.rest))
+      + finLine("Шу ойда олинган нақд", fmt(u.cashInMonth)) + finLine("шундан олдинги ой қарзига", fmt(u.priorPaid))
+      + "<h4>Олинмаган кунлар</h4>" + (rows || "<div>Ҳаммаси олинган</div>");
+  }
+  function finHtml(){
+    const d = finData();
+    const dT = finSum(d.day, r=>r.tushum), dX = finSum(d.day, finExp);
+    const cells = [
+      ["dt","Бугунги тушум",dT], ["dx","Бугунги харажат",dX], ["ds","Бугунги соф",dT-dX],
+      ["ms","Шу ой соф тушум", finSum(d.mon, r=>r.tushum) - finSum(d.mon, finExp)],
+      ["top","Топширилган (жами)", finSum(d.given, r=>r.topshirilgan)], ["tk","Олдим",d.taken],
+      ["sp","Сарфладим",d.spent], ["hand","Ҳозир қўлимда",d.taken-d.spent], ["un","Шу ой ҳали олинмаган",d.unpaid.rest]
+    ];
+    return `<div style="background:#0C111D;color:#fff;border-radius:12px;padding:16px;margin-bottom:16px;">
+      <strong style="font-size:16px;">Молиявий занжир</strong>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;">${cells.map(([k,l,v])=>
+        `<button type="button" data-fin="${k}" aria-expanded="${homeSel===k}" style="text-align:left;min-height:72px;padding:12px;border-radius:10px;cursor:pointer;font:inherit;color:#fff;background:#1A2236;border:2px solid ${homeSel===k?'#7FA8FF':'#1A2236'};"><span style="display:block;font-size:12px;color:#B8C1D4;">${l}</span><strong style="display:block;font-size:20px;margin-top:4px;">${fmt(v)}</strong></button>`).join("")}</div>
+      ${homeMonthHtml()}
+      <div style="margin-top:10px;font-size:13px;">${homeSel ? `<div style="max-height:380px;overflow:auto;border-top:2px solid #7FA8FF;padding-top:8px;">${finDetail(homeSel, d)}</div>` : "Тафсилот учун суммани босинг"}</div></div>`;
+  }
+
   function renderHomeTop(){
     const el = document.getElementById("homeTop");
     if(!el) return;
@@ -4220,10 +4287,14 @@ ${XL_PAGE}
         : low ? ["low","Кам топширилган", `${fmt(g)} / ${fmt(t)}`] : ["ok","Киритилган", fmt(t)];
       return `<button type="button" class="car-card ${cls}" data-homecar="${esc(c.name)}"><strong>${esc(c.name)}</strong><strong class="${cls}">● ${status}</strong><span>${sub}</span></button>`;
     }).join("");
-    el.innerHTML = `<div class="home-hero">Бугунги тушум<b>${fmt(add(todays, r=>r.tushum))}</b><small>сўм · ${todays.length} та ёзув</small>${homeMonthHtml()}</div>
-      <div class="home-two"><div class="home-box">Шофёр берган<b>${fmt(add(todays, r=>r.topshirilgan))}</b></div><div class="home-box">Қўлда нақд<b>${fmt(cash)}</b></div></div>
+    el.innerHTML = `${finHtml()}
       <h3>Мошиналар бугун</h3><div class="home-cars">${cards}</div>${homeChartHtml()}`;
     bindHomeChart(el);
+    el.querySelectorAll("[data-fin]").forEach(b=> b.addEventListener("click", ()=>{
+      homeSel = homeSel === b.dataset.fin ? null : b.dataset.fin;
+      renderHomeTop();
+      lineIcons(el);
+    }));
     el.querySelectorAll("[data-homecar]").forEach(b=> b.addEventListener("click", ()=>{
       const name = b.dataset.homecar;
       if(todays.some(r=> r.mashina === name)){
